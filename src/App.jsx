@@ -34,7 +34,9 @@ export default function App() {
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
+    const fullUrl = window.location.href;
+    const queryString = fullUrl.includes('?') ? fullUrl.substring(fullUrl.indexOf('?')) : '';
+    const params = new URLSearchParams(queryString);
     const encodedData = params.get('data');
 
     if (encodedData) {
