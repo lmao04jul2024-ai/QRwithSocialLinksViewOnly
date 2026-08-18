@@ -5,5 +5,5 @@ import react from '@vitejs/plugin-react'
 export default defineConfig({
   plugins: [react()],
   // REPLACE 'QRwithSocialLinks' with your exact GitHub repo name if it's different
-  base: '/QRwithSocialLinksOnly/', 
+  base: '/QRwithSocialLinksViewOnly/', 
 })
