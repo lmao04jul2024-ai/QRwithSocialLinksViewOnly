@@ -1,19 +1,5 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import './App.css';
-
-// // --- Hardcoded Test Data ---
-// const SAMPLE_CONTACT = {
-//   name: 'Alex Johnson',
-//   organization: 'Tech Innovations Inc.',
-//   phone: '+15550198234',
-//   email: 'alex.johnson@example.com',
-//   website: 'alexjohnson.dev',
-//   instagram: 'alex_dev',
-//   tiktok: 'alex_tech',
-//   linkedin: 'in/alex-johnson-tech',
-//   facebook: 'alexjohnson.official',
-//   whatsapp: '+15550198234'
-// };
 
 function downloadVCard(contact) {
   const vcardLines = [
@@ -43,26 +29,55 @@ function downloadVCard(contact) {
   document.body.removeChild(link);
 }
 
-export default function PublicProfile({ contact = SAMPLE_CONTACT }) {
+export default function App() {
+  const [contact, setContact] = useState(null);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const encodedData = params.get('data');
+
+    if (encodedData) {
+      try {
+        const parsedContact = JSON.parse(decodeURIComponent(encodedData));
+        setContact(parsedContact);
+      } catch (err) {
+        console.error("Failed to parse contact data from URL:", err);
+        setError(true);
+      }
+    } else {
+      setError(true);
+    }
+  }, []);
+
   const formatUrl = (url, prefix = '') => {
     if (!url) return '#';
     if (url.startsWith('http://') || url.startsWith('https://')) return url;
     return `${prefix}${url}`;
   };
 
-  const activeContact = contact || SAMPLE_CONTACT;
+  if (error || !contact) {
+    return (
+      <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', fontFamily: '-apple-system, BlinkMacSystemFont, "SF Pro", sans-serif', background: '#F8FAFC', color: '#64748B' }}>
+        <div style={{ textAlign: 'center', padding: '24px', background: '#ffffff', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)', maxWidth: '360px', width: '100%' }}>
+          <h2 style={{ fontSize: '20px', fontWeight: '700', color: '#1E293B', marginBottom: '8px' }}>Profile Not Found</h2>
+          <p style={{ fontSize: '14px', margin: 0 }}>This profile link is invalid or missing required contact information.</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="screen" style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', minHeight: '100vh', padding: '16px' }}>
       <div className="form-container" style={{ width: '100%', maxWidth: '400px', textAlign: 'center', background: '#ffffff', padding: '24px', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.05)' }}>
         
         {/* Profile Header */}
-        <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#1E293B', margin: '0 0 4px 0' }}>{activeContact.name}</h2>
-        {activeContact.organization && <p style={{ color: '#64748B', margin: '0 0 20px 0', fontSize: '15px', fontWeight: '500' }}>{activeContact.organization}</p>}
+        <h2 style={{ fontSize: '26px', fontWeight: '800', color: '#1E293B', margin: '0 0 4px 0' }}>{contact.name}</h2>
+        {contact.organization && <p style={{ color: '#64748B', margin: '0 0 20px 0', fontSize: '15px', fontWeight: '500' }}>{contact.organization}</p>}
         
         {/* Save to Phone / vCard Button */}
         <button 
-          onClick={() => downloadVCard(activeContact)}
+          onClick={() => downloadVCard(contact)}
           style={{ 
             width: '100%', 
             padding: '14px', 
@@ -82,19 +97,19 @@ export default function PublicProfile({ contact = SAMPLE_CONTACT }) {
 
         {/* Primary Contact Details */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px', textAlign: 'left' }}>
-          {activeContact.phone && (
-            <a href={`tel:${activeContact.phone}`} className="input-field" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', color: '#1E293B' }}>
-              📞 <span style={{ fontWeight: '500' }}>{activeContact.phone}</span>
+          {contact.phone && (
+            <a href={`tel:${contact.phone}`} className="input-field" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', color: '#1E293B' }}>
+              📞 <span style={{ fontWeight: '500' }}>{contact.phone}</span>
             </a>
           )}
-          {activeContact.email && (
-            <a href={`mailto:${activeContact.email}`} className="input-field" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', color: '#1E293B' }}>
-              📧 <span style={{ fontWeight: '500' }}>{activeContact.email}</span>
+          {contact.email && (
+            <a href={`mailto:${contact.email}`} className="input-field" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', color: '#1E293B' }}>
+              ✉️ <span style={{ fontWeight: '500' }}>{contact.email}</span>
             </a>
           )}
-          {activeContact.website && (
-            <a href={formatUrl(activeContact.website, 'https://')} target="_blank" rel="noreferrer" className="input-field" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', color: '#1E293B' }}>
-              🌐 <span style={{ fontWeight: '500' }}>{activeContact.website}</span>
+          {contact.website && (
+            <a href={formatUrl(contact.website, 'https://')} target="_blank" rel="noreferrer" className="input-field" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', padding: '12px', background: '#F8FAFC', borderRadius: '10px', color: '#1E293B' }}>
+              🌐 <span style={{ fontWeight: '500' }}>{contact.website}</span>
             </a>
           )}
         </div>
@@ -104,9 +119,9 @@ export default function PublicProfile({ contact = SAMPLE_CONTACT }) {
         <div style={{ display: 'flex', justifyContent: 'center', gap: '14px', flexWrap: 'wrap', marginBottom: '10px' }}>
           
           {/* Instagram */}
-          {activeContact.instagram && (
+          {contact.instagram && (
             <a 
-              href={formatUrl(activeContact.instagram, 'https://instagram.com/')} 
+              href={formatUrl(contact.instagram, 'https://instagram.com/')} 
               target="_blank" 
               rel="noreferrer" 
               title="Instagram"
@@ -119,9 +134,9 @@ export default function PublicProfile({ contact = SAMPLE_CONTACT }) {
           )}
 
           {/* TikTok */}
-          {activeContact.tiktok && (
+          {contact.tiktok && (
             <a 
-              href={formatUrl(activeContact.tiktok, 'https://tiktok.com/@')} 
+              href={formatUrl(contact.tiktok, 'https://tiktok.com/@')} 
               target="_blank" 
               rel="noreferrer" 
               title="TikTok"
@@ -134,9 +149,9 @@ export default function PublicProfile({ contact = SAMPLE_CONTACT }) {
           )}
 
           {/* LinkedIn */}
-          {activeContact.linkedin && (
+          {contact.linkedin && (
             <a 
-              href={formatUrl(activeContact.linkedin, 'https://linkedin.com/in/')} 
+              href={formatUrl(contact.linkedin, 'https://linkedin.com/in/')} 
               target="_blank" 
               rel="noreferrer" 
               title="LinkedIn"
@@ -149,9 +164,9 @@ export default function PublicProfile({ contact = SAMPLE_CONTACT }) {
           )}
 
           {/* Facebook */}
-          {activeContact.facebook && (
+          {contact.facebook && (
             <a 
-              href={formatUrl(activeContact.facebook, 'https://facebook.com/')} 
+              href={formatUrl(contact.facebook, 'https://facebook.com/')} 
               target="_blank" 
               rel="noreferrer" 
               title="Facebook"
@@ -164,9 +179,9 @@ export default function PublicProfile({ contact = SAMPLE_CONTACT }) {
           )}
 
           {/* WhatsApp */}
-          {activeContact.whatsapp && (
+          {contact.whatsapp && (
             <a 
-              href={`https://wa.me/${activeContact.whatsapp.replace(/[^0-9]/g, '')}`} 
+              href={`https://wa.me/${contact.whatsapp.replace(/[^0-9]/g, '')}`} 
               target="_blank" 
               rel="noreferrer" 
               title="WhatsApp"
